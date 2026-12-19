@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hope'un odası · HQPE</title>
+<meta name="description" content="SOC & IT Support Specialist. Odamda gez, eşyalara tıkla: güvenlik araçlarım, oyunlarım ve CTF notlarım burada. Kedim Loki de.">
+<meta property="og:title" content="Hope'un odası">
+<meta property="og:description" content="Piksel bir oda; her eşya bir proje. Güvenlik araçları, tarayıcı oyunları, CTF notları ve kedim Loki.">
+<meta property="og:image" content="https://hqpe.github.io/kapak.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232a2440'/%3E%3Crect x='3' y='6' width='10' height='7' fill='%238f9ba8'/%3E%3Crect x='3' y='4' width='3' height='3' fill='%2376828f'/%3E%3Crect x='10' y='4' width='3' height='3' fill='%2376828f'/%3E%3Crect x='5' y='8' width='2' height='2' fill='%23d8892c'/%3E%3Crect x='9' y='8' width='2' height='2' fill='%23d8892c'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#141221;--ink:#ece6f5;--muted:#a79fbd;--paper:#f4efe1;--paper-ink:#2a2238;--accent:#ffcf6b;--green:#7ee07a;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,"DejaVu Sans Mono",Menlo,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow:hidden}
+#app{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.top h1{margin:0;font:700 17px var(--mono)}
+.top h1 small{font:400 13px var(--sans);color:var(--muted);margin-left:8px}
+.top .sp{flex:1}
+.top button,.top a{font:13px var(--sans);color:var(--ink);background:#252038;border:1px solid #3a3550;border-radius:8px;padding:5px 11px;cursor:pointer;text-decoration:none}
+.top button:hover,.top a:hover{border-color:var(--muted)}
+#stage{position:relative;display:grid;place-items:center;min-height:0}
+#cv{image-rendering:pixelated;max-width:100%;max-height:100%;touch-action:none;outline:none}
+.bottom{padding:4px 16px 12px;color:var(--muted);font-size:13px;text-align:center;min-height:28px}
+.bottom kbd{font:12px var(--mono);background:#252038;border:1px solid #3a3550;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--ink)}
+#tip{position:fixed;pointer-events:none;background:var(--paper);color:var(--paper-ink);font:12px var(--sans);padding:3px 8px;border-radius:5px;opacity:0;transition:opacity .1s;z-index:30}
+#say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:min(560px,92%);background:var(--paper);color:var(--paper-ink);border-radius:10px;padding:9px 14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+#say.on{opacity:1}
+#say .who{display:block;font-size:12px;color:#6a5a88;font-weight:700}
+#prompt{position:absolute;pointer-events:none;transform:translate(-50%,-100%);background:var(--paper);color:var(--paper-ink);font:600 12px var(--sans);padding:2px 8px 2px 4px;border-radius:5px;white-space:nowrap;display:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#prompt kbd{font:700 11px var(--mono);background:var(--paper-ink);color:var(--paper);border-radius:3px;padding:0 4px;margin-right:5px}
+
+/* paneller */
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(8,7,14,.62);z-index:25;padding:16px}
+.modal.on{display:grid}
+.panel{width:min(720px,96vw);max-height:88vh;overflow:auto;background:var(--paper);color:var(--paper-ink);border-radius:10px;padding:20px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.panel h2{margin:0;font:700 21px var(--sans)}
+.panel .lead{margin:2px 0 14px;color:#5f5576}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{background:#fffaf0;border:1px solid #e2d9c2;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#2a2440;display:block}
+.card .ph{width:100%;aspect-ratio:16/10;background:#2a2440;display:grid;place-items:center;color:#a79fbd;font:13px var(--mono)}
+.card .b{padding:9px 11px 11px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card h3{margin:0;font:700 15px var(--sans)}
+.card p{margin:0;font-size:13.5px;color:#4e4565;flex:1}
+.card .links{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.card a{font:600 13px var(--sans);color:var(--paper-ink);border:2px solid var(--paper-ink);border-radius:999px;padding:3px 11px;text-decoration:none}
+.card a.go{background:var(--paper-ink);color:var(--paper)}
+.card a:focus-visible,.panel button:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+.row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.panel button{font:600 14px var(--sans);border:2px solid var(--paper-ink);background:var(--paper-ink);color:var(--paper);border-radius:999px;padding:6px 16px;cursor:pointer}
+.panel button.ghost{background:transparent;color:var(--paper-ink)}
+.list h3{margin:16px 0 6px;font:700 14px var(--sans);color:#6a5a88}
+.list ul{margin:0;padding:0;list-style:none}
+.list li{padding:5px 0;border-bottom:1px solid #e6ddc8;font-size:14px}
+.list li a{color:var(--paper-ink);font-weight:700}
+.list li span{color:#5f5576}
+
+/* giriş */
+#intro .panel{width:min(520px,94vw);text-align:left}
+#intro .who{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+#intro .av{width:56px;height:56px;image-rendering:pixelated;border-radius:8px;background:#2a2440;flex:none}
+#intro p{margin:0 0 8px}
+#intro .keys{font-size:13.5px;color:#5f5576;background:#efe7d3;border-radius:8px;padding:8px 11px}
+#intro kbd{font:12px var(--mono);background:#fffaf0;border:1px solid #cfc4a8;border-bottom-width:2px;border-radius:4px;padding:0 5px}
+@media (max-width:600px){.top h1 small{display:none}}
+@media (prefers-reduced-motion:reduce){#say{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <h1>Hope'un odası <small>SOC &amp; IT Support Specialist</small></h1>
+    <span class="sp"></span>
+    <button id="bList" type="button">Hızlı liste</button>
+    <a href="https://github.com/HQPE" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/umut-demet-452056200/" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+  <main id="stage"><canvas id="cv" width="384" height="216" tabindex="0" aria-label="Piksel bir oda. Eşyalar projelere açılır; aynı içerik Hızlı liste düğmesinde de var."></canvas><div id="say" role="status" aria-live="polite"></div><div id="prompt"></div></main>
+  <div class="bottom" id="hint"><kbd>←</kbd> <kbd>→</kbd> ile yürü, eşyanın önünde <kbd>E</kbd> ya da tıkla</div>
+</div>
+<div id="tip"></div>
+
+<div class="modal" id="intro"><div class="panel">
+  <div class="who"><canvas class="av" id="av" width="16" height="16"></canvas>
+    <div><h2>Merhaba, ben Hope</h2><div style="color:#5f5576">SOC &amp; IT Support Specialist · İstanbul</div></div></div>
+  <p>Gündüz loglarda iz sürüyorum, gece kedim Loki'yle CTF çözüyorum. Boş zamanlarımda güvenlik araçları ve küçük oyunlar yapıyorum.</p>
+  <p>Bu benim odam. Her eşya bir projeye açılıyor; bilgisayarda güvenlik araçlarım, televizyonda oyunlarım, kitaplıkta CTF notlarım var. Pencereden İstanbul'un şu anki hâli görünüyor.</p>
+  <div class="keys">Klavyeyle <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> ile yürü, bir eşyanın önünde <kbd>E</kbd>'ye bas. Fareyle ya da dokunarak eşyaya tıklaman da yeter.</div>
+  <div class="row"><button class="ghost" id="iList" type="button">Oyunsuz bak (liste)</button><button id="iGo" type="button">Odaya gir</button></div>
+</div></div>
+
+<div class="modal" id="pmodal"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <h2 id="ptitle"></h2><p class="lead" id="plead"></p>
+  <div id="pbody"></div>
+  <div class="row"><button id="pClose" type="button">Kapat</button></div>
+</div></div>
+
+<script>
+"use strict";
+/* ================== içerik ================== */
+const GH = "https://github.com/HQPE/", PG = "https://hqpe.github.io/", AS = "https://raw.githubusercontent.com/HQPE/HQPE/main/assets/";
+const P = {
+  hack:    {t:"Hack Odası", d:"Gece yarısı odanda bir CTF makinesi çözüyorsun: nmap, gizli klasör, base64, SSH ve sudo ile root. Üç flag ve Loki.", img:"https://raw.githubusercontent.com/HQPE/ai-projects-hack-odasi/main/docs/oda.png", go:PG+"ai-projects-hack-odasi/", goL:"Oyna", code:GH+"ai-projects-hack-odasi"},
+  tasinma: {t:"Taşınma Günleri", d:"Kutulardan eşya çıkarıp odaya yerleştirdiğin sakin bir piksel oyun. Her ev bir yıl, her eşya bir hikâye.", img:AS+"tasinma-gunleri.png", go:PG+"ai-projects-tasinma-gunleri/", goL:"Oyna", code:GH+"ai-projects-tasinma-gunleri"},
+  tvarn:   {t:"Tvarn", d:"Three.js ile 3D bir viking meyhanesi. Fırtınalı bir gece, şömine, ozan ve bira isteyen vikingler.", img:AS+"tvarn.png", go:PG+"ai-projects-tvarn/", goL:"Aç", code:GH+"ai-projects-tvarn"},
+  phish:   {t:"Phishing Avcısı", d:"Şüpheli bir linki ya da SMS'i yapıştır; gerçekte hangi siteye gittiğini ve hangi hileleri kullandığını gösterir.", img:AS+"phishing.png", go:PG+"ai-projects-phishing-avcisi/", goL:"Dene", code:GH+"ai-projects-phishing-avcisi"},
+  log:     {t:"Log Dedektifi", d:"Windows olay günlüklerinde parola denemelerini, uzaktan girişleri, yeni servisleri ve silinen günlükleri zaman çizelgesinde gösterir.", img:"https://raw.githubusercontent.com/HQPE/ai-projects-log-dedektifi/main/docs/ornek-rapor.png", go:PG+"ai-projects-log-dedektifi/rapor.html", goL:"Örnek rapor", code:GH+"ai-projects-log-dedektifi"},
+  cve:     {t:"CVE Tarayıcı", d:"Bilgisayardaki programları bulur, sürümlerindeki bilinen açıkları NVD'den çeker ve hangisini önce güncellemen gerektiğini sıralar.", img:AS+"cve-tarayici.png", code:GH+"ai-projects-cve-checker"},
+  netsec:  {t:"NetSec Toolkit", d:"Subnet hesaplayıcı, port tarayıcı, SSH log analizi ve hash aracı. Python komut satırı ve tarayıcı sürümü.", img:AS+"netsec.png", code:GH+"ai-projects-netsec-toolkit"},
+  pass:    {t:"Password Maker", d:"Güçlü şifre ve parola cümlesi üretici. Her şey tarayıcıda üretilir, hiçbir yere gönderilmez.", img:AS+"password.png", code:GH+"ai-projects-password-maker"},
+  disk:    {t:"Disk Haritası", d:"Diskini neyin doldurduğunu gösterir; güvenle silinebilecek önbellekleri, açılmayan oyunları ve kopya dosyaları bulur.", img:AS+"disk-haritasi.png", code:GH+"ai-projects-disk-map"},
+  pc:      {t:"PC Sağlık Kontrolü", d:"RAM, diskler, sürücüler, BIOS ve oyun ayarlarını kontrol edip yapılacaklar listesiyle renkli bir rapor çıkarır.", img:AS+"pc-saglik.png", code:GH+"ai-projects-pc-health-check"},
+  simit:   {t:"Simit", d:"Pencerelerin üstünde dolaşan, tıklayınca mırlayan, uzun çalışınca mola hatırlatan masaüstü kedisi.", img:AS+"simit.png", code:GH+"ai-projects-masaustu-kedi"},
+  saksi:   {t:"Saksı", d:"Masaüstünde gerçek zamanla, günler içinde büyüyen piksel bitki. Sularsan serpilir, unutursan sarkar.", img:AS+"saksi.png", code:GH+"ai-projects-masaustu-bitki"},
+  thmw:    {t:"TryHackMe Writeups", d:"Easy, Medium ve etkinlik odalarının adım adım çözüm notları: Pickle Rick, Overpass, Lookup ve daha fazlası.", img:AS+"tryhackme.png", code:GH+"TryHackMe_Writeups", codeL:"Notlar"},
+  otw:     {t:"OverTheWire", d:"Bandit ve diğer wargame seviyelerinin çözüm notları.", code:GH+"OverTheWire_Writeup", codeL:"Notlar"},
+  letsd:   {t:"LetsDefend", d:"SOC analisti eğitim platformundaki vaka ve alarm çözümleri.", code:GH+"LetsDefend", codeL:"Notlar"},
+  thmp:    {t:"TryHackMe profilim", d:"Mth0pe · [0xB] Master · Top 2%. Çözdüğüm odalar ve rozetlerim.", img:"https://tryhackme-badges.s3.amazonaws.com/Mth0pe.png", go:"https://tryhackme.com/p/Mth0pe", goL:"Profil", wide:true},
+  lin:     {t:"LinkedIn", d:"Deneyimim, sertifikalarım (Junior SOC Analyst ve diğerleri) ve yeteneklerim.", go:"https://www.linkedin.com/in/umut-demet-452056200/", goL:"Profil"},
+  gh:      {t:"GitHub", d:"Bütün projelerin kodu ve README'leri.", go:"https://github.com/HQPE", goL:"Profil"},
+};
+const GROUPS = {
+  pc:     {title:"Bilgisayar", lead:"Güvenlik tarafında yaptıklarım. Hepsi tarayıcıda ya da kendi bilgisayarında çalışır, hiçbir şeyi dışarı göndermez.", items:["phish","log","cve","netsec","pass"]},
+  tv:     {title:"Televizyon", lead:"Tarayıcıda oynanan oyunlarım. Kurulum yok, linke tıklaman yeter.", items:["hack","tasinma","tvarn"]},
+  shelf:  {title:"Kitaplık", lead:"CTF çözüm notlarım. Bir odayı nasıl çözdüğümü adım adım yazıyorum.", items:["thmw","otw","letsd"]},
+  wall:   {title:"Duvardaki çerçeveler", lead:"Profillerim ve sertifikalarım.", items:["thmp","lin","gh"]},
+  tools:  {title:"Alet dolabı", lead:"Kendi bilgisayarım için yazdığım Windows araçları. Kurulum gerektirmez.", items:["disk","pc","simit","saksi"]},
+  door:   {title:"Kapı", lead:"Bana ulaşmak ya da projelerin hepsine bakmak istersen.", items:["lin","gh","thmp"]},
+};
+const LIST_ORDER = [["Güvenlik araçları","pc"],["Oyunlar","tv"],["Windows araçları","tools"],["CTF notları","shelf"],["Profiller","wall"]];
+
+/* ================== yardımcılar ================== */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cv = document.getElementById("cv"), c = cv.getContext("2d");
+const W = 384, H = 216;
+const R = (x,y,w,h,col) => { c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
+const rnd = (a => () => (a = (a*1664525 + 1013904223) >>> 0) / 4294967296)(7);
+const lerp = (a,b,t) => a + (b-a)*t;
+function mix(h1, h2, t){ const a = parseInt(h1.slice(1),16), b = parseInt(h2.slice(1),16);
+  const r = Math.round(lerp(a>>16, b>>16, t)), g = Math.round(lerp((a>>8)&255, (b>>8)&255, t)), bl = Math.round(lerp(a&255, b&255, t));
+  return "#" + ((1<<24) + (r<<16) + (g<<8) + bl).toString(16).slice(1); }
+function fit(){ const st = document.getElementById("stage"); const s = Math.max(1, Math.floor(Math.min(st.clientWidth / W, st.clientHeight / H) * 4) / 4); cv.style.width = (W*s)+"px"; cv.style.height = (H*s)+"px"; }
+addEventListener("resize", fit);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================== İstanbul saati ve hava ================== */
+let WX = {code:null, temp:null, ok:false};
+function istNow(){
+  const p = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Istanbul", hour:"2-digit", minute:"2-digit", hour12:false}).formatToParts(new Date());
+  const h = +p.find(x => x.type === "hour").value % 24, m = +p.find(x => x.type === "minute").value;
+  return {h, m, f: h + m/60};
+}
+function wxKind(code){
+  if (code == null) return "clear";
+  if (code >= 95) return "storm";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+  if (code === 45 || code === 48) return "fog";
+  if (code >= 2) return "cloud";
+  return "clear";
+}
+const WX_TR = {clear:"açık", cloud:"bulutlu", rain:"yağmurlu", snow:"karlı", fog:"sisli", storm:"fırtınalı"};
+fetch("https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.98&current=temperature_2m,weather_code&timezone=Europe%2FIstanbul")
+  .then(r => r.json()).then(j => { WX = {code: j.current.weather_code, temp: Math.round(j.current.temperature_2m), ok:true}; })
+  .catch(() => {});
+// gün ışığı: 0 gece, 1 gündüz
+function daylight(f){
+  if (f < 5.5 || f >= 20.5) return 0;
+  if (f < 7.5) return (f - 5.5) / 2;
+  if (f > 18.5) return 1 - (f - 18.5) / 2;
+  return 1;
+}
+
+/* ================== sahne nesneleri ================== */
+const FLOOR = 132;            // zeminin başladığı y
+const STARS = Array.from({length:18}, () => [164 + rnd()*68, 22 + rnd()*30, rnd()]);
+const CITY = []; { let x = 164; while (x < 232) { const w = 5 + (rnd()*9|0), h = 8 + (rnd()*22|0); CITY.push([x, w, h, Array.from({length:20}, () => rnd())]); x += w + 1; } }
+const BOOKS = []; for (let sh = 0; sh < 4; sh++) { let x = 249; while (x < 283) { const w = 3 + (rnd()*3|0); BOOKS.push([x, sh, w, 13 + (rnd()*5|0), ["#7a4a5e","#3f6a7a","#8a7a3a","#4a5a8a","#6a3a3a","#3a6a4a","#a06a3a"][rnd()*7|0]]); x += w + (rnd()<.2?2:0); } }
+const DROPS = Array.from({length:40}, () => [164 + rnd()*68, rnd()*70, .6 + rnd()*.8]);
+const CLOUDS = [[170,30,22],[196,40,18],[214,26,16]];
+
+// etkileşim alanları: önünde durulacak x aralığı ve tıklanacak dikdörtgen
+const SPOTS = [
+  {id:"door",  label:"Kapı",                 x:[4,30],    rect:[4,38,26,94]},
+  {id:"pc",    label:"Bilgisayar",           x:[40,112],  rect:[38,52,76,80]},
+  {id:"wall",  label:"Çerçeveler",           x:[118,152], rect:[120,30,32,50]},
+  {id:"window",label:"Pencere",              x:[160,236], rect:[158,18,80,72]},
+  {id:"plant", label:"Saksı",                x:[192,214], rect:[193,78,20,20]},
+  {id:"shelf", label:"Kitaplık",             x:[244,290], rect:[244,22,46,112]},
+  {id:"tv",    label:"Televizyon",           x:[296,350], rect:[296,64,56,70]},
+  {id:"tools", label:"Alet dolabı",          x:[352,382], rect:[354,96,28,40]},
+  {id:"clock", label:"Saat",                 x:[118,152], rect:[128,6,18,18]},
+];
+
+/* ================== oyuncu ve Loki ================== */
+const me = {x:150, y:176, dir:1, walk:0, tx:null, ty:null, pending:null};
+const loki = {x:250, y:190, dir:-1, state:"walk", t:0, tx:210, ty:188, hearts:0, purr:0, sleep:0};
+const keys = {};
+addEventListener("keydown", e => {
+  if (document.querySelector(".modal.on")) { if (e.key === "Escape") closeModal(); return; }
+  if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","a","d","w","s","A","D","W","S"].includes(e.key)) { keys[e.key.toLowerCase()] = true; me.tx = null; me.pending = null; e.preventDefault(); }
+  if (e.key === "e" || e.key === "E" || e.key === "Enter" || e.key === " ") { const s = nearSpot(); if (s) { use(s.id); e.preventDefault(); } else if (nearLoki()) { pet(); e.preventDefault(); } }
+});
+addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+function nearSpot(){
+  const feetBack = me.y < FLOOR + 30;
+  for (const s of SPOTS) {
+    if (s.id === "clock" || s.id === "plant") continue;
+    if (me.x >= s.x[0] - 4 && me.x <= s.x[1] + 4 && (feetBack || s.id === "tools" || s.id === "door")) return s;
+  }
+  return null;
+}
+const nearLoki = () => Math.abs(me.x - loki.x) < 18 && Math.abs(me.y - loki.y) < 14;
+function toCanvas(ev){ const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; }
+function hitSpot(x, y){ return SPOTS.find(s => x >= s.rect[0] && x <= s.rect[0]+s.rect[2] && y >= s.rect[1] && y <= s.rect[1]+s.rect[3]) || null; }
+const hitLoki = (x, y) => x > loki.x - 12 && x < loki.x + 12 && y > loki.y - 14 && y < loki.y + 2;
+let hover = null;
+const tip = document.getElementById("tip");
+cv.addEventListener("pointermove", ev => {
+  const [x,y] = toCanvas(ev); const s = hitLoki(x,y) ? {label:"Loki"} : hitSpot(x,y);
+  hover = s && s.rect ? s : null; cv.style.cursor = s ? "pointer" : (y > FLOOR ? "crosshair" : "default");
+  if (s && ev.pointerType === "mouse") { tip.textContent = s.label; tip.style.left = (ev.clientX + 12) + "px"; tip.style.top = (ev.clientY + 12) + "px"; tip.style.opacity = 1; } else tip.style.opacity = 0;
+});
+cv.addEventListener("pointerleave", () => { hover = null; tip.style.opacity = 0; });
+cv.addEventListener("pointerdown", ev => {
+  cv.focus(); const [x,y] = toCanvas(ev);
+  if (hitLoki(x,y)) { me.tx = loki.x + (me.x < loki.x ? -14 : 14); me.ty = loki.y; me.pending = "loki"; return; }
+  const s = hitSpot(x,y);
+  if (s) {
+    if (s.id === "clock" || s.id === "window" || s.id === "plant") { use(s.id); return; }
+    me.tx = Math.max(s.x[0] + 6, Math.min(s.x[1] - 6, me.x)); if (s.id === "tools") me.tx = 352; if (s.id === "door") me.tx = 30;
+    me.ty = s.id === "tools" || s.id === "door" ? Math.max(me.y, FLOOR + 22) : FLOOR + 18; me.pending = s.id; return;
+  }
+  if (y > FLOOR) { me.tx = x; me.ty = Math.max(FLOOR + 14, Math.min(H - 6, y)); me.pending = null; }
+});
+
+/* ================== konuşma ve paneller ================== */
+let sayT = 0;
+function say(who, html, ms = 5200){ const el = document.getElementById("say"); el.innerHTML = (who ? `<span class="who">${esc(who)}</span>` : "") + html; el.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove("on"), ms); }
+function card(k){
+  const p = P[k]; const links = [];
+  if (p.go) links.push(`<a class="go" href="${p.go}" target="_blank" rel="noopener">${esc(p.goL || "Aç")}</a>`);
+  if (p.code) links.push(`<a href="${p.code}" target="_blank" rel="noopener">${esc(p.codeL || "Kod")}</a>`);
+  const img = p.img ? `<img src="${p.img}" alt="" loading="lazy" ${p.wide ? 'style="object-fit:contain;padding:18px;background:#1b1e2b"' : ""} onerror="this.outerHTML='<div class=ph>${esc(p.t)}</div>'">` : `<div class="ph">${esc(p.t)}</div>`;
+  return `<div class="card">${img}<div class="b"><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><div class="links">${links.join("")}</div></div></div>`;
+}
+let lastFocus = null;
+function openModal(id){ lastFocus = document.activeElement; document.getElementById(id).classList.add("on"); for (const k in keys) keys[k] = false;
+  setTimeout(() => { const f = id === "intro" ? document.getElementById("iGo") : document.querySelector("#" + id + " a, #" + id + " button"); if (f) f.focus(); }, 30); }
+function closeModal(){ document.querySelectorAll(".modal.on").forEach(m => m.classList.remove("on")); (lastFocus && lastFocus.focus ? lastFocus : cv).focus(); }
+function openGroup(g){
+  const G = GROUPS[g];
+  document.getElementById("ptitle").textContent = G.title; document.getElementById("plead").textContent = G.lead;
+  document.getElementById("pbody").innerHTML = `<div class="cards">${G.items.map(card).join("")}</div>`;
+  openModal("pmodal");
+}
+function openList(){
+  document.getElementById("ptitle").textContent = "Bütün projeler"; document.getElementById("plead").textContent = "Odada gezmeden hepsine buradan bakabilirsin.";
+  document.getElementById("pbody").innerHTML = `<div class="list">${LIST_ORDER.map(([h,g]) => `<h3>${esc(h)}</h3><ul>${GROUPS[g].items.map(k => { const p = P[k]; const href = p.go || p.code;
+      return `<li><a href="${href}" target="_blank" rel="noopener">${esc(p.t)}</a> <span>· ${esc(p.d)}</span></li>`; }).join("")}</ul>`).join("")}</div>`;
+  openModal("pmodal");
+}
+document.getElementById("pClose").onclick = closeModal;
+document.getElementById("bList").onclick = openList;
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("mousedown", e => { if (e.target === m) closeModal(); }));
+
+function use(id){
+  const t = istNow(); const hh = String(t.h).padStart(2,"0") + ":" + String(t.m).padStart(2,"0");
+  switch (id) {
+    case "window": {
+      const k = WX.ok ? wxKind(WX.code) : null;
+      say("Pencere", WX.ok ? `İstanbul'da saat ${hh}, hava ${WX_TR[k]}${WX.temp != null ? ", " + WX.temp + "°C" : ""}. ${daylight(t.f) < .3 ? "Karşıdaki apartmanlarda birkaç ışık yanıyor." : "Martılar köprünün üstünde dönüyor."}` : `İstanbul'da saat ${hh}. Pencere her zaman şehrin o anki saatini gösteriyor.`);
+      break; }
+    case "clock": say("Saat", `İstanbul'da saat ${hh}. Odadaki ışık da buna göre değişiyor.`); break;
+    case "plant": say("Saksı", `Masaüstümde büyüyen bitkinin gerçek hâli. <a href="${P.saksi.code}" target="_blank" rel="noopener" style="color:#2a2238;font-weight:700">Saksı'ya bak</a>`, 7000); break;
+    default: if (GROUPS[id]) openGroup(id);
+  }
+}
+let petCount = 0;
+function pet(){
+  loki.hearts = 60; loki.state = "sit"; loki.t = 140; petCount++;
+  const lines = ["Mrrr. Loki gözlerini kısıp mırlıyor.", "Loki kafasını eline sürtüyor.", "Loki yere yuvarlanıp karnını gösterdi. Tuzak olabilir.", "Loki: \"Mama zamanı gelmedi mi?\"", "Loki seni kontrol ediyor. Onaylandın."];
+  say("Loki", lines[(petCount - 1) % lines.length] + (petCount === 1 ? ` Gri bir British Shorthair; bu odanın asıl sahibi. <a href="${P.hack.go}" target="_blank" rel="noopener" style="color:#2a2238;font-weight:700">Hack Odası</a>'nda da bir bonus flag saklıyor.` : ""), 7000);
+}
+
+/* ================== çizim ================== */
+let T = 0;
+function drawWindow(dl, kind){
+  // gökyüzü
+  const top = mix("#0b1230", "#6fb4e8", dl), bot = mix("#283368", "#cfe6f2", dl);
+  const g = c.createLinearGradient(0,22,0,86); g.addColorStop(0, kind === "rain" || kind === "storm" ? mix(top, "#59606e", .6) : kind === "cloud" || kind === "fog" ? mix(top, "#9aa3b0", .4*dl + .15) : top); g.addColorStop(1, bot);
+  c.fillStyle = g; c.fillRect(162,22,72,64);
+  if (dl < .5) for (const [x,y,p] of STARS) if (kind === "clear" || kind === "cloud") if (Math.sin(T/30 + p*20) > -.6) R(x,y,1,1, p > .7 ? "#fff" : "#9aa6d8");
+  // güneş ya da ay
+  if (dl > .3) { c.fillStyle = "#fff3c4"; c.beginPath(); c.arc(218,34,6,0,7); c.fill(); }
+  else { c.fillStyle = "#f4ecc8"; c.beginPath(); c.arc(220,32,6,0,7); c.fill(); c.fillStyle = mix("#0b1230","#6fb4e8",dl); c.beginPath(); c.arc(217,30,5,0,7); c.fill(); }
+  // bulutlar
+  if (kind !== "clear") for (const [x,y,w] of CLOUDS) { const cx = 162 + ((x - 162 + T/40) % 80); const col = mix("#3b4258","#f2f4f8",dl*.8); R(cx,y,w,5,col); R(cx+3,y-3,w-7,3,col); }
+  // Boğaz ve köprü
+  R(162,74,72,12, mix("#141c3c","#4f8fbf",dl));
+  for (let i = 0; i < 5; i++) R(165 + i*15 + (T/6 % 15), 78 + (i%2)*3, 4, 1, mix("#2a3566","#9fd0ee",dl));
+  R(162,62,72,1, mix("#3a3f66","#7c8aa0",dl)); R(178,52,2,22, mix("#2a2f4f","#6b7890",dl)); R(214,52,2,22, mix("#2a2f4f","#6b7890",dl));
+  c.strokeStyle = mix("#2a2f4f","#6b7890",dl); c.lineWidth = 1; c.beginPath(); c.moveTo(162,62); c.quadraticCurveTo(179,48,179,52); c.quadraticCurveTo(197,66,215,52); c.quadraticCurveTo(220,50,234,60); c.stroke();
+  if (dl < .5) for (let i = 0; i < 9; i++) if ((T/20 + i) % 9 < 6) R(166 + i*8, 62, 1, 1, "#ffd27a");
+  // şehir
+  for (const [x,w,h,lit] of CITY) { R(x,86-h,w,h, mix("#0b0f22","#5d6a80",dl*.85)); let k = 0;
+    if (dl < .6) for (let yy = 86-h+3; yy < 84; yy += 4) for (let xx = x+1; xx < x+w-1; xx += 3) { if (lit[k++ % lit.length] > .68) R(xx,yy,1,2,"#ffd27a"); } }
+  // yağış ve sis
+  if (kind === "rain" || kind === "storm") for (const d of DROPS) { const y = 22 + ((d[1] + T*d[2]*1.6) % 64); R(d[0], y, 1, 3, "rgba(190,215,240,.55)"); }
+  if (kind === "snow") for (const d of DROPS) { const y = 22 + ((d[1] + T*d[2]*.35) % 64); R(d[0] + Math.sin((T + d[1])/20)*2, y, 1, 1, "#fff"); }
+  if (kind === "fog") { c.fillStyle = "rgba(220,225,232,.45)"; c.fillRect(162,50,72,36); }
+  if (kind === "storm" && (T % 400) < 4) { c.fillStyle = "rgba(255,255,255,.6)"; c.fillRect(162,22,72,64); }
+  // çerçeve, pervaz, perde
+  R(158,18,80,4,"#5a4a6a"); R(158,86,80,4,"#5a4a6a"); R(158,18,4,72,"#5a4a6a"); R(234,18,4,72,"#5a4a6a"); R(196,22,3,64,"#5a4a6a"); R(162,52,72,2,"#5a4a6a");
+  R(154,88,88,5,"#6a5a7a"); R(152,14,8,80,"#6a3d5c"); R(236,14,8,80,"#6a3d5c"); R(150,12,96,3,"#2a2030");
+}
+function drawPlant(){
+  // pencere önünde saksı
+  R(197,84,12,9,"#c06a3a"); R(196,83,14,2,"#d07a46");
+  const sway = Math.sin(T/50)*.6;
+  R(202+sway,70,2,14,"#4f8a45"); R(198+sway,74,5,3,"#5aa04e"); R(204+sway,72,6,3,"#5aa04e"); R(199+sway,68,4,3,"#62ad54"); R(203+sway,66,4,3,"#62ad54");
+  R(201+sway,64,3,3,"#d84a4a"); R(205+sway,63,2,2,"#e86a6a");
+}
+function drawRoom(dl){
+  // duvar
+  const wall = mix("#2a2440","#8a7fa6",dl*.55), wall2 = mix("#2e2846","#9488b0",dl*.55);
+  R(0,0,W,FLOOR,wall); for (let y = 0; y < FLOOR; y += 8) R(0,y,W,1,wall2);
+  R(0,FLOOR-8,W,8, mix("#3a2f4c","#7a6a90",dl*.5)); R(0,FLOOR-8,W,1, mix("#4a3e5e","#9a8ab0",dl*.5));
+  // zemin
+  R(0,FLOOR,W,H-FLOOR, mix("#3a2d36","#8a6a58",dl*.6)); for (let x = 0; x < W; x += 24) R(x,FLOOR,1,H-FLOOR, mix("#33272f","#7a5c4c",dl*.6));
+  for (let y = FLOOR + 14; y < H; y += 16) R(0,y,W,1, mix("#35282f","#7e604f",dl*.6));
+  // halı
+  R(120,176,150,28,"#4a3550"); R(124,179,142,22,"#5a4060"); for (let x = 130; x < 262; x += 10) R(x,189,5,2,"#7a5682"); R(124,179,142,1,"#6c4e72");
+  // kapı
+  R(4,38,26,94,"#4a3328"); R(7,41,20,91,"#6a4a36"); R(9,44,16,38,"#5d4130"); R(9,86,16,40,"#5d4130"); R(23,86,2,4,"#e0c070");
+  R(2,36,30,3,"#3a2620"); R(11,47,12,5,"#c9a23a"); R(12,48,10,3,"#e0c070"); R(13,49,8,1,"#8a6a2a");
+  // masa, bilgisayar
+  R(36,98,80,5,"#7a5340"); R(36,103,80,2,"#5a3c2e"); R(40,105,5,28,"#5a3c2e"); R(107,105,5,28,"#5a3c2e");
+  R(56,58,46,34,"#1b1b26"); R(58,60,42,28,"#071510");
+  for (let i = 0; i < 5; i++) { const len = [30,18,24,12,20][(i + (T/40|0)) % 5]; R(61, 63 + i*5, i === 4 ? 3 : len, 2, i === 4 ? (T%40<20 ? "#7ee07a" : "transparent") : (i%3===1 ? "#6fb3ff" : "#7ee07a")); }
+  R(76,92,6,4,"#1b1b26"); R(70,95,18,3,"#24242f"); R(60,96,34,3,"#2c2c3a"); R(98,95,5,3,"#2c2c3a");
+  R(42,88,8,8,"#d8d0c0"); R(50,90,2,4,"#d8d0c0"); R(43,89,6,2,"#8a4a2a"); // çay
+  if (!reduceMotion) for (let i = 0; i < 2; i++) { const yy = 84 - ((T/6 + i*5) % 12); R(45 + Math.sin((T+i*20)/10), yy, 1, 2, "rgba(255,255,255,.3)"); }
+  R(104,84,4,14,"#3a3a4a"); R(100,80,12,5,"#e8c070"); // masa lambası
+  // çerçeveler ve saat
+  R(120,30,14,18,"#3a2a20"); R(122,32,10,14,"#1d2a1f"); R(124,35,6,2,"#7ee07a"); R(124,39,4,1,"#5a9a5a"); R(124,42,6,1,"#5a9a5a"); // THM
+  R(138,34,14,12,"#3a2a20"); R(140,36,10,8,"#0a66c2"); R(142,38,2,4,"#fff"); R(145,39,3,3,"#fff"); // in
+  R(124,54,24,16,"#3a2a20"); R(126,56,20,12,"#f0e8d0"); R(128,58,16,1,"#8a7a5a"); R(128,61,12,1,"#8a7a5a"); R(133,64,6,3,"#c9a23a"); // sertifika
+  const t = istNow(); const cx = 137, cy = 15;
+  c.fillStyle = "#3a2a20"; c.beginPath(); c.arc(cx,cy,8,0,7); c.fill(); c.fillStyle = "#f4efe1"; c.beginPath(); c.arc(cx,cy,6.5,0,7); c.fill();
+  c.strokeStyle = "#2a2238"; c.lineWidth = 1; const ha = ((t.h%12) + t.m/60) / 12 * Math.PI*2 - Math.PI/2, ma = t.m/60 * Math.PI*2 - Math.PI/2;
+  c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx + Math.cos(ha)*3.5, cy + Math.sin(ha)*3.5); c.stroke();
+  c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx + Math.cos(ma)*5.2, cy + Math.sin(ma)*5.2); c.stroke();
+  // kitaplık
+  R(244,22,46,112,"#4a3328"); R(247,25,40,106,"#2c2020"); for (let sh = 0; sh < 4; sh++) R(247,46+sh*26,40,3,"#5a4030");
+  for (const [x,sh,w,h,col] of BOOKS) { const by = 45 + sh*26; R(x,by-h,w,h,col); R(x,by-h+2,w,1,"rgba(255,255,255,.15)"); }
+  R(276,118,8,7,"#c06a3a"); R(278,111,4,7,"#5a9a4a"); // minik kaktüs
+  // televizyon ve konsol
+  R(296,108,56,26,"#4a3328"); R(298,110,52,22,"#3a2620"); R(300,120,22,9,"#2c2c3a"); R(302,122,8,2,"#7ee07a"); R(326,122,20,6,"#2c2c3a");
+  R(300,66,48,40,"#1b1b26"); R(303,69,42,32, "#0f1220");
+  // ekranda dönen oyunlar
+  const scene = (T/240|0) % 3; const sx = 303, sy = 69;
+  if (scene === 0) { R(sx,sy,42,32,"#2a2440"); R(sx,sy+22,42,10,"#4a3a44"); R(sx+4,sy+6,10,10,"#121a36"); R(sx+26,sy+14,10,8,"#5a4a6a"); R(sx+30,sy+18,3,4,"#8f9ba8"); }
+  else if (scene === 1) { R(sx,sy,42,32,"#1a1a2a"); for (let i = 0; i < 4; i++) R(sx+4+i*9,sy+8,6,14,"#5a3c2e"); R(sx+16,sy+20,10,6,"#e8a040"); R(sx+19,sy+17,4,4,"#ffcf6b"); }
+  else { R(sx,sy,42,32,"#071510"); c.font = "6px monospace"; c.fillStyle = "#7ee07a"; c.fillText("> _", sx+4, sy+11); c.fillText("root#", sx+4, sy+21); }
+  R(303,69,42,1,"rgba(255,255,255,.08)"); R(320,102,8,6,"#1b1b26");
+  // alet dolabı
+  R(354,96,28,38,"#3a4a5a"); R(356,98,24,16,"#4a5a6a"); R(356,116,24,16,"#4a5a6a"); R(366,104,4,2,"#c0c8d0"); R(366,122,4,2,"#c0c8d0");
+  R(358,90,20,6,"#c0503a"); R(364,87,8,3,"#8a3a2a"); // alet kutusu
+}
+// karakter: kıvırcık koyu saç, sakal, kapüşonlu
+function drawMe(){
+  const x = Math.round(me.x), y = Math.round(me.y), d = me.dir, step = me.walk ? ((T/6|0) % 2) : 0;
+  c.fillStyle = "rgba(0,0,0,.22)"; c.beginPath(); c.ellipse(x, y, 7, 2, 0, 0, 7); c.fill();
+  R(x-4, y-8, 3, 8 - (step ? 1 : 0), "#2b2f3d"); R(x+1, y-8, 3, 8 - (step ? 0 : 1), "#2b2f3d"); // bacak
+  R(x-5, y-1, 4, 2, "#e8e4dc"); R(x+1, y-1, 4, 2, "#e8e4dc"); // ayakkabı
+  R(x-6, y-20, 12, 13, "#3f5f7a"); R(x-6, y-20, 12, 2, "#4c6f8c"); R(x-2, y-14, 4, 3, "#35506a"); // kapüşonlu
+  R(x + (d > 0 ? 5 : -8), y-18 + (step ? 1 : 0), 3, 9, "#3f5f7a"); R(x + (d > 0 ? 5 : -8), y-10 + (step ? 1 : 0), 3, 2, "#c99a78"); // kol
+  R(x-5, y-30, 10, 10, "#c99a78"); // yüz
+  R(x-6, y-33, 12, 5, "#2a1d18"); R(x-6, y-31, 2, 6, "#2a1d18"); R(x+4, y-31, 2, 4, "#2a1d18"); R(x-4, y-34, 8, 2, "#2a1d18"); // saç
+  R(x-5, y-24, 10, 4, "#3a2a22"); R(x-3, y-22, 6, 3, "#3a2a22"); // sakal
+  const ex = d > 0 ? 1 : -3; R(x+ex, y-27, 2, 2, "#1a1414"); R(x+ex-3, y-27, 2, 2, "#1a1414");
+  if (!me.walk && (T % 280) < 6) { R(x+ex, y-27, 2, 1, "#c99a78"); R(x+ex-3, y-27, 2, 1, "#c99a78"); }
+}
+// Loki: yandan gri British Shorthair
+function drawLoki(){
+  const x = Math.round(loki.x), y = Math.round(loki.y), d = loki.dir;
+  const body = "#8f9ba8", dark = "#76828f", light = "#a4afba";
+  c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(x, y, 10, 2, 0, 0, 7); c.fill();
+  if (loki.state === "sleep") {
+    R(x-9, y-6, 18, 6, body); R(x-8, y-8, 16, 3, light); R(x + d*6 - 3, y-9, 7, 6, body); R(x + d*6 - 2, y-11, 2, 2, dark); R(x + d*6 + 2, y-11, 2, 2, dark);
+    R(x + d*6 - 1, y-6, 4, 1, "#4a5260"); R(x - d*9 - (d>0?3:0), y-3, 4, 3, dark);
+    c.font = "6px monospace"; c.fillStyle = "rgba(220,220,255," + (.4 + .4*Math.sin(T/20)) + ")"; c.fillText("z", x + d*4, y - 14 - (T/12 % 5));
+    return;
+  }
+  const step = loki.state === "walk" ? ((T/5|0) % 2) : 0;
+  const tail = Math.sin(T/10) * 2;
+  R(x - d*10 - (d>0 ? 2 : 0), y-10 + tail*.5, 3, 6, dark); // kuyruk
+  R(x-8, y-9, 16, 7, body); R(x-7, y-10, 14, 2, light); // gövde
+  if (loki.state === "sit") { R(x-6, y-4, 4, 4, body); R(x+2, y-4, 4, 4, body); }
+  else { R(x-7 + step, y-3, 3, 3, dark); R(x-2 - step, y-3, 3, 3, body); R(x+3 + step, y-3, 3, 3, dark); R(x+6 - step, y-3, 3, 3, body); }
+  const hx = x + d*8 - 4; R(hx, y-15, 9, 8, body); R(hx-1, y-12, 11, 5, body); // baş, tombul yanak
+  R(hx, y-17, 3, 3, dark); R(hx+6, y-17, 3, 3, dark); R(hx+1, y-16, 1, 1, "#c9a3a6"); R(hx+7, y-16, 1, 1, "#c9a3a6");
+  const eye = loki.hearts > 0 ? "#2a1d12" : "#d8892c";
+  if (loki.hearts > 0) { R(hx+1, y-12, 2, 1, eye); R(hx+6, y-12, 2, 1, eye); }
+  else { R(hx+1, y-13, 2, 2, eye); R(hx+6, y-13, 2, 2, eye); R(hx+1 + (d>0?1:0), y-13, 1, 2, "#2a1d12"); R(hx+6 + (d>0?1:0), y-13, 1, 2, "#2a1d12"); }
+  R(hx+4, y-10, 1, 1, "#6f6a76");
+  if (loki.hearts > 0) { const hy = y - 20 - (60 - loki.hearts)/6; c.fillStyle = `rgba(232,90,110,${loki.hearts/60})`; c.fillRect(hx+3, hy, 2, 2); c.fillRect(hx+6, hy, 2, 2); c.fillRect(hx+3, hy+2, 5, 1); c.fillRect(hx+4, hy+3, 3, 1); c.fillRect(hx+5, hy+4, 1, 1); }
+}
+function drawLight(dl, night){
+  if (dl < 1) { c.fillStyle = `rgba(10,8,30,${(1-dl)*.38})`; c.fillRect(0,0,W,H); }
+  if (night > 0) {
+    const lg = c.createRadialGradient(106,84,2,106,96,90); lg.addColorStop(0,`rgba(255,205,120,${.28*night})`); lg.addColorStop(1,"rgba(255,205,120,0)"); c.fillStyle = lg; c.fillRect(0,0,220,H);
+    const sg = c.createRadialGradient(79,74,2,79,90,60); sg.addColorStop(0,`rgba(120,230,150,${.12*night})`); sg.addColorStop(1,"rgba(120,230,150,0)"); c.fillStyle = sg; c.fillRect(20,30,130,130);
+    const tg = c.createRadialGradient(324,85,2,324,96,55); tg.addColorStop(0,`rgba(140,170,255,${.12*night})`); tg.addColorStop(1,"rgba(140,170,255,0)"); c.fillStyle = tg; c.fillRect(270,40,110,120);
+  } else {
+    const wg = c.createLinearGradient(198,90,198,H); wg.addColorStop(0,`rgba(255,250,220,${.16*dl})`); wg.addColorStop(1,"rgba(255,250,220,0)"); c.fillStyle = wg;
+    c.beginPath(); c.moveTo(162,90); c.lineTo(234,90); c.lineTo(270,H); c.lineTo(140,H); c.closePath(); c.fill();
+  }
+  if (night > .5) { R(100,80,12,5,"#ffe6a0"); }
+}
+const promptEl = document.getElementById("prompt");
+let promptLast = "";
+function drawPrompt(){
+  const s = nearSpot(); const label = s ? s.label : (nearLoki() ? "Loki'yi sev" : null);
+  if (!label || document.querySelector(".modal.on")) { if (promptLast) { promptEl.style.display = "none"; promptLast = ""; } return; }
+  const k = cv.clientWidth / W;
+  promptEl.style.left = (cv.offsetLeft + me.x * k) + "px"; promptEl.style.top = (cv.offsetTop + (me.y - 40) * k) + "px";
+  if (label !== promptLast) { promptEl.innerHTML = "<kbd>E</kbd>" + esc(label); promptEl.style.display = "block"; promptLast = label; }
+}
+/* ================== güncelleme ================== */
+function update(){
+  // oyuncu
+  let vx = 0, vy = 0;
+  if (keys.arrowleft || keys.a) vx -= 1; if (keys.arrowright || keys.d) vx += 1;
+  if (keys.arrowup || keys.w) vy -= 1; if (keys.arrowdown || keys.s) vy += 1;
+  if (me.tx != null) { const dx = me.tx - me.x, dy = me.ty - me.y, dist = Math.hypot(dx, dy);
+    if (dist < 1.5) { me.tx = null; const p = me.pending; me.pending = null; if (p === "loki") { me.dir = loki.x > me.x ? 1 : -1; pet(); } else if (p) use(p); }
+    else { vx = dx / dist; vy = dy / dist; } }
+  const sp = 1.15;
+  me.x = Math.max(8, Math.min(W - 8, me.x + vx * sp)); me.y = Math.max(FLOOR + 14, Math.min(H - 6, me.y + vy * sp * .8));
+  me.walk = vx || vy ? 1 : 0; if (vx) me.dir = vx > 0 ? 1 : -1;
+  // Loki
+  loki.t--; if (loki.hearts > 0) loki.hearts--;
+  if (loki.state === "walk") {
+    const dx = loki.tx - loki.x, dy = loki.ty - loki.y, d = Math.hypot(dx, dy);
+    if (d < 1) { loki.state = Math.random() < .35 ? "sleep" : "sit"; loki.t = loki.state === "sleep" ? 900 + rnd()*900 : 200 + rnd()*300; }
+    else { loki.x += dx/d * .45; loki.y += dy/d * .35; loki.dir = dx > 0 ? 1 : -1; }
+  } else if (loki.t <= 0) {
+    loki.state = "walk";
+    // bazen halıya, bazen oyuncunun yanına, bazen pencere önüne
+    const r = rnd();
+    if (r < .3) { loki.tx = me.x + (me.x > 200 ? -20 : 20); loki.ty = Math.min(H - 8, me.y + 6); }
+    else if (r < .55) { loki.tx = 150 + rnd()*100; loki.ty = 192; }
+    else { loki.tx = 20 + rnd()*340; loki.ty = FLOOR + 18 + rnd()*60; }
+  }
+  if (nearLoki() && loki.state === "sleep" && me.walk) { loki.state = "sit"; loki.t = 120; }
+}
+function frame(){
+  T++;
+  update();
+  const t = istNow(); const dl = daylight(t.f); const night = 1 - dl;
+  const kind = WX.ok ? wxKind(WX.code) : "clear";
+  c.clearRect(0,0,W,H);
+  drawRoom(dl);
+  c.save(); c.beginPath(); c.rect(162,22,72,64); c.clip(); drawWindow(dl, kind); c.restore();
+  // pencere çerçevesi clip dışında tekrar
+  R(158,18,80,4,"#5a4a6a"); R(158,86,80,4,"#5a4a6a"); R(158,18,4,72,"#5a4a6a"); R(234,18,4,72,"#5a4a6a"); R(196,22,3,64,"#5a4a6a"); R(162,52,72,2,"#5a4a6a");
+  R(154,88,88,5,"#6a5a7a"); R(152,14,8,80,"#6a3d5c"); R(236,14,8,80,"#6a3d5c"); R(150,12,96,3,"#2a2030");
+  drawPlant();
+  // derinlik sırası
+  const actors = [{y: me.y, f: drawMe}, {y: loki.y, f: drawLoki}].sort((a,b) => a.y - b.y);
+  for (const a of actors) a.f();
+  drawLight(dl, night);
+  if (hover && hover.rect) { c.strokeStyle = "rgba(255,240,200,.8)"; c.lineWidth = 1; c.setLineDash([2,2]); c.strokeRect(hover.rect[0]-1.5, hover.rect[1]-1.5, hover.rect[2]+3, hover.rect[3]+3); c.setLineDash([]); }
+  drawPrompt();
+  requestAnimationFrame(frame);
+}
+
+/* ================== giriş avatarı ================== */
+(function(){
+  const a = document.getElementById("av").getContext("2d"); const r = (x,y,w,h,col) => { a.fillStyle = col; a.fillRect(x,y,w,h); };
+  r(0,0,16,16,"#2a2440"); r(4,5,8,8,"#c99a78"); r(3,2,10,4,"#2a1d18"); r(3,4,2,5,"#2a1d18"); r(11,4,2,4,"#2a1d18");
+  r(4,10,8,4,"#3a2a22"); r(6,8,1,1,"#1a1414"); r(9,8,1,1,"#1a1414"); r(3,14,10,2,"#3f5f7a");
+})();
+document.getElementById("iGo").onclick = () => { closeModal(); cv.focus(); say("", "Hoş geldin! Loki bir yerlerde. Eşyalara yaklaşıp <b>E</b>'ye bas ya da tıkla.", 5000); };
+document.getElementById("iList").onclick = () => { closeModal(); openList(); };
+if (matchMedia("(pointer: coarse)").matches) document.getElementById("hint").textContent = "Yürümek için yere, açmak için eşyalara dokun. Loki'ye de dokunabilirsin.";
+fit(); openModal("intro"); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

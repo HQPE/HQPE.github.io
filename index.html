@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hope'un odası · HQPE</title>
-<meta name="description" content="SOC & IT Support Specialist. Odamda gez, eşyalara tıkla: güvenlik araçlarım, oyunlarım ve CTF notlarım burada. Kedim Loki de.">
+<meta name="description" content="SOC & IT Support Specialist. Odamda gez, her eşya bir proje.">
 <meta property="og:title" content="Hope'un odası">
-<meta property="og:description" content="Piksel bir oda; her eşya bir proje. Güvenlik araçları, tarayıcı oyunları, CTF notları ve kedim Loki.">
+<meta property="og:description" content="Piksel bir oda; her eşya bir proje.">
 <meta property="og:image" content="https://hqpe.github.io/kapak.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232a2440'/%3E%3Crect x='3' y='6' width='10' height='7' fill='%238f9ba8'/%3E%3Crect x='3' y='4' width='3' height='3' fill='%2376828f'/%3E%3Crect x='10' y='4' width='3' height='3' fill='%2376828f'/%3E%3Crect x='5' y='8' width='2' height='2' fill='%23d8892c'/%3E%3Crect x='9' y='8' width='2' height='2' fill='%23d8892c'/%3E%3C/svg%3E">
 <style>
@@ -79,17 +79,16 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
     <a href="https://www.linkedin.com/in/umut-demet-452056200/" target="_blank" rel="noopener">LinkedIn</a>
   </div>
   <main id="stage"><canvas id="cv" width="384" height="216" tabindex="0" aria-label="Piksel bir oda. Eşyalar projelere açılır; aynı içerik Hızlı liste düğmesinde de var."></canvas><div id="say" role="status" aria-live="polite"></div><div id="prompt"></div></main>
-  <div class="bottom" id="hint"><kbd>←</kbd> <kbd>→</kbd> ile yürü, eşyanın önünde <kbd>E</kbd> ya da tıkla</div>
+  <div class="bottom" id="hint">Ok tuşları ile yürü, <kbd>E</kbd> ile aç</div>
 </div>
 <div id="tip"></div>
 
 <div class="modal" id="intro"><div class="panel">
   <div class="who"><canvas class="av" id="av" width="16" height="16"></canvas>
     <div><h2>Merhaba, ben Hope</h2><div style="color:#5f5576">SOC &amp; IT Support Specialist · İstanbul</div></div></div>
-  <p>Gündüz loglarda iz sürüyorum, gece kedim Loki'yle CTF çözüyorum. Boş zamanlarımda güvenlik araçları ve küçük oyunlar yapıyorum.</p>
-  <p>Bu benim odam. Her eşya bir projeye açılıyor; bilgisayarda güvenlik araçlarım, televizyonda oyunlarım, kitaplıkta CTF notlarım var. Pencereden İstanbul'un şu anki hâli görünüyor.</p>
-  <div class="keys">Klavyeyle <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> ile yürü, bir eşyanın önünde <kbd>E</kbd>'ye bas. Fareyle ya da dokunarak eşyaya tıklaman da yeter.</div>
-  <div class="row"><button class="ghost" id="iList" type="button">Oyunsuz bak (liste)</button><button id="iGo" type="button">Odaya gir</button></div>
+  <p>Odama hoş geldin. Her eşya bir proje.</p>
+  <div class="keys">Ok tuşlarıyla yürü, <kbd>E</kbd> ile aç. Tıklamak da olur.</div>
+  <div class="row"><button class="ghost" id="iList" type="button">Liste</button><button id="iGo" type="button">Odaya gir</button></div>
 </div></div>
 
 <div class="modal" id="pmodal"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle">
@@ -103,32 +102,32 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 /* ================== içerik ================== */
 const GH = "https://github.com/HQPE/", PG = "https://hqpe.github.io/", AS = "https://raw.githubusercontent.com/HQPE/HQPE/main/assets/";
 const P = {
-  hack:    {t:"Hack Odası", d:"Gece yarısı odanda bir CTF makinesi çözüyorsun: nmap, gizli klasör, base64, SSH ve sudo ile root. Üç flag ve Loki.", img:"https://raw.githubusercontent.com/HQPE/ai-projects-hack-odasi/main/docs/oda.png", go:PG+"ai-projects-hack-odasi/", goL:"Oyna", code:GH+"ai-projects-hack-odasi"},
-  tasinma: {t:"Taşınma Günleri", d:"Kutulardan eşya çıkarıp odaya yerleştirdiğin sakin bir piksel oyun. Her ev bir yıl, her eşya bir hikâye.", img:AS+"tasinma-gunleri.png", go:PG+"ai-projects-tasinma-gunleri/", goL:"Oyna", code:GH+"ai-projects-tasinma-gunleri"},
-  tvarn:   {t:"Tvarn", d:"Three.js ile 3D bir viking meyhanesi. Fırtınalı bir gece, şömine, ozan ve bira isteyen vikingler.", img:AS+"tvarn.png", go:PG+"ai-projects-tvarn/", goL:"Aç", code:GH+"ai-projects-tvarn"},
-  phish:   {t:"Phishing Avcısı", d:"Şüpheli bir linki ya da SMS'i yapıştır; gerçekte hangi siteye gittiğini ve hangi hileleri kullandığını gösterir.", img:AS+"phishing.png", go:PG+"ai-projects-phishing-avcisi/", goL:"Dene", code:GH+"ai-projects-phishing-avcisi"},
-  log:     {t:"Log Dedektifi", d:"Windows olay günlüklerinde parola denemelerini, uzaktan girişleri, yeni servisleri ve silinen günlükleri zaman çizelgesinde gösterir.", img:"https://raw.githubusercontent.com/HQPE/ai-projects-log-dedektifi/main/docs/ornek-rapor.png", go:PG+"ai-projects-log-dedektifi/rapor.html", goL:"Örnek rapor", code:GH+"ai-projects-log-dedektifi"},
-  cve:     {t:"CVE Tarayıcı", d:"Bilgisayardaki programları bulur, sürümlerindeki bilinen açıkları NVD'den çeker ve hangisini önce güncellemen gerektiğini sıralar.", img:AS+"cve-tarayici.png", code:GH+"ai-projects-cve-checker"},
-  netsec:  {t:"NetSec Toolkit", d:"Subnet hesaplayıcı, port tarayıcı, SSH log analizi ve hash aracı. Python komut satırı ve tarayıcı sürümü.", img:AS+"netsec.png", code:GH+"ai-projects-netsec-toolkit"},
-  pass:    {t:"Password Maker", d:"Güçlü şifre ve parola cümlesi üretici. Her şey tarayıcıda üretilir, hiçbir yere gönderilmez.", img:AS+"password.png", code:GH+"ai-projects-password-maker"},
-  disk:    {t:"Disk Haritası", d:"Diskini neyin doldurduğunu gösterir; güvenle silinebilecek önbellekleri, açılmayan oyunları ve kopya dosyaları bulur.", img:AS+"disk-haritasi.png", code:GH+"ai-projects-disk-map"},
-  pc:      {t:"PC Sağlık Kontrolü", d:"RAM, diskler, sürücüler, BIOS ve oyun ayarlarını kontrol edip yapılacaklar listesiyle renkli bir rapor çıkarır.", img:AS+"pc-saglik.png", code:GH+"ai-projects-pc-health-check"},
-  simit:   {t:"Simit", d:"Pencerelerin üstünde dolaşan, tıklayınca mırlayan, uzun çalışınca mola hatırlatan masaüstü kedisi.", img:AS+"simit.png", code:GH+"ai-projects-masaustu-kedi"},
-  saksi:   {t:"Saksı", d:"Masaüstünde gerçek zamanla, günler içinde büyüyen piksel bitki. Sularsan serpilir, unutursan sarkar.", img:AS+"saksi.png", code:GH+"ai-projects-masaustu-bitki"},
-  thmw:    {t:"TryHackMe Writeups", d:"Easy, Medium ve etkinlik odalarının adım adım çözüm notları: Pickle Rick, Overpass, Lookup ve daha fazlası.", img:AS+"tryhackme.png", code:GH+"TryHackMe_Writeups", codeL:"Notlar"},
-  otw:     {t:"OverTheWire", d:"Bandit ve diğer wargame seviyelerinin çözüm notları.", code:GH+"OverTheWire_Writeup", codeL:"Notlar"},
-  letsd:   {t:"LetsDefend", d:"SOC analisti eğitim platformundaki vaka ve alarm çözümleri.", code:GH+"LetsDefend", codeL:"Notlar"},
-  thmp:    {t:"TryHackMe profilim", d:"Mth0pe · [0xB] Master · Top 2%. Çözdüğüm odalar ve rozetlerim.", img:"https://tryhackme-badges.s3.amazonaws.com/Mth0pe.png", go:"https://tryhackme.com/p/Mth0pe", goL:"Profil", wide:true},
-  lin:     {t:"LinkedIn", d:"Deneyimim, sertifikalarım (Junior SOC Analyst ve diğerleri) ve yeteneklerim.", go:"https://www.linkedin.com/in/umut-demet-452056200/", goL:"Profil"},
-  gh:      {t:"GitHub", d:"Bütün projelerin kodu ve README'leri.", go:"https://github.com/HQPE", goL:"Profil"},
+  hack:    {t:"Hack Odası", d:"Tarayıcıda CTF oyunu.", img:"https://raw.githubusercontent.com/HQPE/ai-projects-hack-odasi/main/docs/oda.png", go:PG+"ai-projects-hack-odasi/", goL:"Oyna", code:GH+"ai-projects-hack-odasi"},
+  tasinma: {t:"Taşınma Günleri", d:"Sakin bir piksel oyun.", img:AS+"tasinma-gunleri.png", go:PG+"ai-projects-tasinma-gunleri/", goL:"Oyna", code:GH+"ai-projects-tasinma-gunleri"},
+  tvarn:   {t:"Tvarn", d:"3D viking meyhanesi.", img:AS+"tvarn.png", go:PG+"ai-projects-tvarn/", goL:"Aç", code:GH+"ai-projects-tvarn"},
+  phish:   {t:"Phishing Avcısı", d:"Şüpheli linkleri çözer.", img:AS+"phishing.png", go:PG+"ai-projects-phishing-avcisi/", goL:"Dene", code:GH+"ai-projects-phishing-avcisi"},
+  log:     {t:"Log Dedektifi", d:"Windows loglarında saldırı izi arar.", img:"https://raw.githubusercontent.com/HQPE/ai-projects-log-dedektifi/main/docs/ornek-rapor.png", go:PG+"ai-projects-log-dedektifi/rapor.html", goL:"Örnek rapor", code:GH+"ai-projects-log-dedektifi"},
+  cve:     {t:"CVE Tarayıcı", d:"Programlardaki bilinen açıkları bulur.", img:AS+"cve-tarayici.png", code:GH+"ai-projects-cve-checker"},
+  netsec:  {t:"NetSec Toolkit", d:"Subnet, port, log ve hash araçları.", img:AS+"netsec.png", code:GH+"ai-projects-netsec-toolkit"},
+  pass:    {t:"Password Maker", d:"Güçlü şifre üretici.", img:AS+"password.png", code:GH+"ai-projects-password-maker"},
+  disk:    {t:"Disk Haritası", d:"Diski neyin doldurduğunu gösterir.", img:AS+"disk-haritasi.png", code:GH+"ai-projects-disk-map"},
+  pc:      {t:"PC Sağlık Kontrolü", d:"Bilgisayarın sağlık raporu.", img:AS+"pc-saglik.png", code:GH+"ai-projects-pc-health-check"},
+  simit:   {t:"Simit", d:"Masaüstü kedisi.", img:AS+"simit.png", code:GH+"ai-projects-masaustu-kedi"},
+  saksi:   {t:"Saksı", d:"Masaüstünde büyüyen bitki.", img:AS+"saksi.png", code:GH+"ai-projects-masaustu-bitki"},
+  thmw:    {t:"TryHackMe Writeups", d:"Oda çözümlerim.", img:AS+"tryhackme.png", code:GH+"TryHackMe_Writeups", codeL:"Notlar"},
+  otw:     {t:"OverTheWire", d:"Wargame çözümleri.", code:GH+"OverTheWire_Writeup", codeL:"Notlar"},
+  letsd:   {t:"LetsDefend", d:"SOC vaka çözümleri.", code:GH+"LetsDefend", codeL:"Notlar"},
+  thmp:    {t:"TryHackMe profilim", d:"Mth0pe · Top 2%", img:"https://tryhackme-badges.s3.amazonaws.com/Mth0pe.png", go:"https://tryhackme.com/p/Mth0pe", goL:"Profil", wide:true},
+  lin:     {t:"LinkedIn", d:"Deneyim ve sertifikalar.", go:"https://www.linkedin.com/in/umut-demet-452056200/", goL:"Profil"},
+  gh:      {t:"GitHub", d:"Bütün kodlar.", go:"https://github.com/HQPE", goL:"Profil"},
 };
 const GROUPS = {
-  pc:     {title:"Bilgisayar", lead:"Güvenlik tarafında yaptıklarım. Hepsi tarayıcıda ya da kendi bilgisayarında çalışır, hiçbir şeyi dışarı göndermez.", items:["phish","log","cve","netsec","pass"]},
-  tv:     {title:"Televizyon", lead:"Tarayıcıda oynanan oyunlarım. Kurulum yok, linke tıklaman yeter.", items:["hack","tasinma","tvarn"]},
-  shelf:  {title:"Kitaplık", lead:"CTF çözüm notlarım. Bir odayı nasıl çözdüğümü adım adım yazıyorum.", items:["thmw","otw","letsd"]},
-  wall:   {title:"Duvardaki çerçeveler", lead:"Profillerim ve sertifikalarım.", items:["thmp","lin","gh"]},
-  tools:  {title:"Alet dolabı", lead:"Kendi bilgisayarım için yazdığım Windows araçları. Kurulum gerektirmez.", items:["disk","pc","simit","saksi"]},
-  door:   {title:"Kapı", lead:"Bana ulaşmak ya da projelerin hepsine bakmak istersen.", items:["lin","gh","thmp"]},
+  pc:     {title:"Bilgisayar", lead:"Güvenlik araçları.", items:["phish","log","cve","netsec","pass"]},
+  tv:     {title:"Televizyon", lead:"Tarayıcı oyunları.", items:["hack","tasinma","tvarn"]},
+  shelf:  {title:"Kitaplık", lead:"CTF notları.", items:["thmw","otw","letsd"]},
+  wall:   {title:"Duvardaki çerçeveler", lead:"Profiller.", items:["thmp","lin","gh"]},
+  tools:  {title:"Alet dolabı", lead:"Windows araçları.", items:["disk","pc","simit","saksi"]},
+  door:   {title:"Kapı", lead:"Bana ulaş.", items:["lin","gh","thmp"]},
 };
 const LIST_ORDER = [["Güvenlik araçları","pc"],["Oyunlar","tv"],["Windows araçları","tools"],["CTF notları","shelf"],["Profiller","wall"]];
 
@@ -258,7 +257,7 @@ function openGroup(g){
   openModal("pmodal");
 }
 function openList(){
-  document.getElementById("ptitle").textContent = "Bütün projeler"; document.getElementById("plead").textContent = "Odada gezmeden hepsine buradan bakabilirsin.";
+  document.getElementById("ptitle").textContent = "Bütün projeler"; document.getElementById("plead").textContent = "";
   document.getElementById("pbody").innerHTML = `<div class="list">${LIST_ORDER.map(([h,g]) => `<h3>${esc(h)}</h3><ul>${GROUPS[g].items.map(k => { const p = P[k]; const href = p.go || p.code;
       return `<li><a href="${href}" target="_blank" rel="noopener">${esc(p.t)}</a> <span>· ${esc(p.d)}</span></li>`; }).join("")}</ul>`).join("")}</div>`;
   openModal("pmodal");
@@ -283,7 +282,7 @@ let petCount = 0;
 function pet(){
   loki.hearts = 60; loki.state = "sit"; loki.t = 140; petCount++;
   const lines = ["Mrrr. Loki gözlerini kısıp mırlıyor.", "Loki kafasını eline sürtüyor.", "Loki yere yuvarlanıp karnını gösterdi. Tuzak olabilir.", "Loki: \"Mama zamanı gelmedi mi?\"", "Loki seni kontrol ediyor. Onaylandın."];
-  say("Loki", lines[(petCount - 1) % lines.length] + (petCount === 1 ? ` Gri bir British Shorthair; bu odanın asıl sahibi. <a href="${P.hack.go}" target="_blank" rel="noopener" style="color:#2a2238;font-weight:700">Hack Odası</a>'nda da bir bonus flag saklıyor.` : ""), 7000);
+  say("Loki", lines[(petCount - 1) % lines.length], 7000);
 }
 
 /* ================== çizim ================== */
@@ -486,9 +485,9 @@ function frame(){
   r(0,0,16,16,"#2a2440"); r(4,5,8,8,"#c99a78"); r(3,2,10,4,"#2a1d18"); r(3,4,2,5,"#2a1d18"); r(11,4,2,4,"#2a1d18");
   r(4,10,8,4,"#3a2a22"); r(6,8,1,1,"#1a1414"); r(9,8,1,1,"#1a1414"); r(3,14,10,2,"#3f5f7a");
 })();
-document.getElementById("iGo").onclick = () => { closeModal(); cv.focus(); say("", "Hoş geldin! Loki bir yerlerde. Eşyalara yaklaşıp <b>E</b>'ye bas ya da tıkla.", 5000); };
+document.getElementById("iGo").onclick = () => { closeModal(); cv.focus(); say("", "Loki bir yerlerde.", 3500); };
 document.getElementById("iList").onclick = () => { closeModal(); openList(); };
-if (matchMedia("(pointer: coarse)").matches) document.getElementById("hint").textContent = "Yürümek için yere, açmak için eşyalara dokun. Loki'ye de dokunabilirsin.";
+if (matchMedia("(pointer: coarse)").matches) document.getElementById("hint").textContent = "Eşyalara dokun.";
 fit(); openModal("intro"); requestAnimationFrame(frame);
 </script>
 </body>
